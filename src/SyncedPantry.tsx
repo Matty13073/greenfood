@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react';
-import {Search,Trash2} from 'lucide-react';
+import {Check,Search,Trash2,TriangleAlert} from 'lucide-react';
 import type {Lang} from './data';
 import type {PantryData,PantryItem} from './pantryData';
 import type {PantrySyncStatus} from './usePantrySync';
@@ -12,10 +12,11 @@ type Props={
  syncError:string;
  onAdd:(name:string,quantity:string,expiryDate:string)=>Promise<void>;
  onRemove:(id:string)=>Promise<void>;
+ onRecordAction:(id:string,kind:'rescued'|'wasted')=>Promise<void>;
 };
 const t=(lang:Lang,it:string,en:string)=>lang==='it'?it:en;
 
-export default function SyncedPantry({accountEmail,data,lang,syncStatus,syncError,onAdd,onRemove}:Props){
+export default function SyncedPantry({accountEmail,data,lang,syncStatus,syncError,onAdd,onRemove,onRecordAction}:Props){
  const [name,setName]=useState(''),[quantity,setQuantity]=useState(''),[expiryDate,setExpiryDate]=useState(''),[query,setQuery]=useState(''),[busy,setBusy]=useState(false);
  const ready=syncStatus==='ready';
  const items=data.items.filter(item=>item.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
@@ -42,6 +43,6 @@ export default function SyncedPantry({accountEmail,data,lang,syncStatus,syncErro
   </form>
   <label className="search"><Search size={20}/><input aria-label={t(lang,'Cerca alimento','Search food')} placeholder={t(lang,'Cerca un alimento…','Search for food…')} value={query} onChange={event=>setQuery(event.target.value)}/></label>
   {items.length===0?<p className="muted">{data.items.length?t(lang,'Nessun alimento trovato.','No foods found.'):t(lang,'La dispensa è vuota: aggiungi il primo alimento.','Your pantry is empty. Add your first food.')}</p>:
-   <div className="synced-pantry-list">{items.map((item:PantryItem)=><div className="synced-pantry-item" key={item.id}><div className="grow"><strong>{item.name}</strong><small>{item.quantity}{item.expiryDate?` · ${t(lang,'Scade il','Expires')} ${item.expiryDate}`:''}</small></div><button className="icon-button" aria-label={`${t(lang,'Rimuovi','Remove')} ${item.name}`} disabled={!ready} onClick={()=>void onRemove(item.id)}><Trash2 size={17}/></button></div>)}</div>}
+   <div className="synced-pantry-list">{items.map((item:PantryItem)=><div className="synced-pantry-item" key={item.id}><div className="grow"><strong>{item.name}</strong><small>{item.quantity}{item.expiryDate?` · ${t(lang,'Scade il','Expires')} ${item.expiryDate}`:''}</small></div><div className="pantry-item-actions"><button className="icon-button" title={t(lang,'Consumato','Consumed')} aria-label={`${t(lang,'Consumato','Consumed')}: ${item.name}`} disabled={!ready} onClick={()=>void onRecordAction(item.id,'rescued')}><Check size={16}/></button><button className="icon-button" title={t(lang,'Andato a male','Wasted')} aria-label={`${t(lang,'Andato a male','Wasted')}: ${item.name}`} disabled={!ready} onClick={()=>void onRecordAction(item.id,'wasted')}><TriangleAlert size={16}/></button><button className="icon-button" aria-label={`${t(lang,'Rimuovi','Remove')} ${item.name}`} disabled={!ready} onClick={()=>void onRemove(item.id)}><Trash2 size={17}/></button></div></div>)}</div>}
  </section>;
 }

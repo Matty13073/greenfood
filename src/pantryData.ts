@@ -1,6 +1,8 @@
 export type PantryItem={id:string;name:string;quantity:string;expiryDate:string};
 export type ShoppingItem={id:string;name:string;quantity:string;checked:boolean;recipeIds:string[];updatedAt:number};
 export type ShoppingListInput={name:string;quantity:string;recipeId:string};
+export type FoodEventKind='rescued'|'wasted';
+export type FoodEvent={id:string;name:string;quantity:string;kind:FoodEventKind;occurredAt:number};
 export type MealType='breakfast'|'lunch'|'dinner';
 export type PlannedRecipeSnapshot={name:string;emoji:string;sourceUrl?:string};
 export type PlannedMeal={id:string;date:string;mealType:MealType;recipeId:string;updatedAt:number;deletedAt?:number;recipeSnapshot?:PlannedRecipeSnapshot};
@@ -13,10 +15,11 @@ export type PantryData={
  preferPantryIngredients:boolean;
  recipePreferencesUpdatedAt:number;
  shoppingItems:ShoppingItem[];
+ foodEvents:FoodEvent[];
 };
 
 export const ANONYMOUS_PANTRY_KEY='greenfood-v2-pantry';
-const emptyPantry=():PantryData=>({version:1,items:[],expiryReminders:false,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[]});
+const emptyPantry=():PantryData=>({version:1,items:[],expiryReminders:false,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[],foodEvents:[]});
 
 export function normalizePantryData(value:unknown):PantryData{
  if(!value||typeof value!=='object')throw new Error('Pantry data is not a valid object.');
@@ -34,6 +37,14 @@ export function normalizePantryData(value:unknown):PantryData{
   if(typeof item.id!=='string'||typeof item.name!=='string'||typeof item.quantity!=='string'||typeof item.checked!=='boolean'||typeof item.updatedAt!=='number'||!Array.isArray(item.recipeIds))throw new Error('Pantry data contains an invalid shopping item.');
   return {id:item.id,name:item.name,quantity:item.quantity,checked:item.checked,updatedAt:item.updatedAt,recipeIds:item.recipeIds.filter((id):id is string=>typeof id==='string')};
  });
+  const foodEventsRaw=candidate.foodEvents??[];
+  if(!Array.isArray(foodEventsRaw))throw new Error('Pantry data contains an invalid food impact history.');
+  const foodEvents=foodEventsRaw.map((entry):FoodEvent=>{
+   if(!entry||typeof entry!=='object')throw new Error('Pantry data contains an invalid food impact event.');
+   const item=entry as Record<string,unknown>;
+   if(typeof item.id!=='string'||typeof item.name!=='string'||typeof item.quantity!=='string'||(item.kind!=='rescued'&&item.kind!=='wasted')||typeof item.occurredAt!=='number')throw new Error('Pantry data contains an invalid food impact event.');
+   return {id:item.id,name:item.name,quantity:item.quantity,kind:item.kind,occurredAt:item.occurredAt};
+  });
  if(typeof preferPantryIngredients!=='boolean'||typeof recipePreferencesUpdatedAt!=='number'||!Number.isFinite(recipePreferencesUpdatedAt)||recipePreferencesUpdatedAt<0)throw new Error('Pantry data has an unsupported format.');
  const items=candidate.items.map((entry):PantryItem=>{
   if(!entry||typeof entry!=='object')throw new Error('Pantry data contains an invalid food item.');
@@ -58,7 +69,7 @@ export function normalizePantryData(value:unknown):PantryData{
   }
   return {id:meal.id,date:meal.date,mealType:meal.mealType,recipeId:meal.recipeId,updatedAt:meal.updatedAt,...(meal.deletedAt===undefined?{}:{deletedAt:meal.deletedAt}),...(recipeSnapshot?{recipeSnapshot}:{})};
  });
- return {version:1,items,expiryReminders:candidate.expiryReminders,expiryRemindersUpdatedAt,plannedMeals:normalizedMeals,preferPantryIngredients,recipePreferencesUpdatedAt,shoppingItems};
+ return {version:1,items,expiryReminders:candidate.expiryReminders,expiryRemindersUpdatedAt,plannedMeals:normalizedMeals,preferPantryIngredients,recipePreferencesUpdatedAt,shoppingItems,foodEvents};
 }
 
 function isMealType(value:unknown):value is MealType{return value==='breakfast'||value==='lunch'||value==='dinner';}
@@ -95,8 +106,15 @@ export function mergePantryData(local:PantryData,cloud:PantryData):PantryData{
   ...mergeExpiryReminderPreference(local,cloud),
   plannedMeals:mergePlannedMeals(local.plannedMeals,cloud.plannedMeals),
   ...mergeRecipePreference(local,cloud),
-  shoppingItems:mergeShoppingItems(local.shoppingItems??[],cloud.shoppingItems??[])
+  shoppingItems:mergeShoppingItems(local.shoppingItems??[],cloud.shoppingItems??[]),
+  foodEvents:mergeFoodEvents(local.foodEvents??[],cloud.foodEvents??[])
  };
+}
+
+export function mergeFoodEvents(local:FoodEvent[],cloud:FoodEvent[]):FoodEvent[]{
+ const byId=new Map<string,FoodEvent>();
+ for(const event of [...cloud,...local])byId.set(event.id,event);
+ return [...byId.values()].sort((a,b)=>b.occurredAt-a.occurredAt);
 }
 
 export function mergeShoppingItems(local:ShoppingItem[],cloud:ShoppingItem[]):ShoppingItem[]{
@@ -136,6 +154,11 @@ export function removeShoppingItem(data:PantryData,id:string):PantryData{
 
 export function clearCheckedShoppingItems(data:PantryData):PantryData{
  return {...data,shoppingItems:data.shoppingItems.filter(item=>!item.checked)};
+}
+
+export function recordPantryAction(data:PantryData,item:PantryItem,kind:FoodEventKind,now=Date.now()):PantryData{
+ const event:FoodEvent={id:crypto.randomUUID(),name:item.name,quantity:item.quantity,kind,occurredAt:now};
+ return {...data,items:data.items.filter(entry=>entry.id!==item.id),foodEvents:mergeFoodEvents(data.foodEvents??[],[event])};
 }
 
 export function mergeExpiryReminderPreference(local:PantryData,cloud:PantryData):Pick<PantryData,'expiryReminders'|'expiryRemindersUpdatedAt'>{

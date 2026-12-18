@@ -1,4 +1,4 @@
-GREENFOOD V4.0 - Eat smart. Waste less.
+GREENFOOD V5.0 - Eat smart. Waste less.
 
 FUNZIONI / FEATURES
 - Ricerca alimenti e scanner barcode live tramite Open Food Facts.
@@ -7,6 +7,7 @@ FUNZIONI / FEATURES
 - Ogni ricetta mostra ingredienti disponibili e mancanti. La ricerca online per nome ricetta usa TheMealDB; vengono inviati solo i termini cercati, mentre il confronto con la dispensa avviene localmente.
 - Le ricette mostrano una dose indicativa per ingrediente e la quantità ancora necessaria in base alla dispensa.
 - La lista della spesa V4 raccoglie gli ingredienti mancanti delle ricette, permette modifiche manuali e segna gli acquisti completati. Gli elementi vengono sincronizzati con la dispensa su Google Drive.
+- V5 registra realmente gli alimenti consumati e andati a male dalla dispensa. Home, impatto e classifica personale usano questi dati registrati e non valori fittizi.
 - I pasti pianificati e la preferenza di priorità dispensa vengono salvati insieme alla dispensa.
 - Se esistono dispense differenti sia localmente sia su Drive, scegli se tenere una copia o unirle; i pasti e le preferenze vengono uniti usando la modifica più recente per slot/preferenza.
 - Preferenza promemoria scadenze; le notifiche push non sono attive.

@@ -3,7 +3,7 @@ import type {GoogleSession} from './googleDrive';
 import {readDrivePantry,writeDrivePantry} from './googleDrive';
 import {
  accountPantryKey,ANONYMOUS_PANTRY_KEY,addShoppingItems,clearCheckedShoppingItems,createPantryItem,emptyPantryData,mergePantryData,
- pantryItemsEqual,readStoredPantry,removePlannedMeal,removeShoppingItem,saveStoredPantry,sortPantryItems,toggleShoppingItem,type MealType,type PantryData,type PantryItem,type PlannedRecipeSnapshot,type ShoppingListInput,upsertPlannedMeal
+ pantryItemsEqual,readStoredPantry,recordPantryAction,removePlannedMeal,removeShoppingItem,saveStoredPantry,sortPantryItems,toggleShoppingItem,type MealType,type PantryData,type PantryItem,type PlannedRecipeSnapshot,type ShoppingListInput,upsertPlannedMeal,type FoodEventKind
 } from './pantryData';
 
 export type PantrySyncStatus='loading'|'ready'|'conflict'|'error';
@@ -108,6 +108,13 @@ export function usePantrySync(session:GoogleSession|null){
   await update(current=>({...current,items:current.items.filter(item=>item.id!==id)}));
  },[update]);
 
+ const recordFoodAction=useCallback(async(id:string,kind:FoodEventKind)=>{
+  await update(current=>{
+   const item=current.items.find(entry=>entry.id===id);
+   return item?recordPantryAction(current,item,kind):current;
+  });
+ },[update]);
+
  const setExpiryReminders=useCallback(async(enabled:boolean)=>{
   await update(current=>({...current,expiryReminders:enabled,expiryRemindersUpdatedAt:Math.max(Date.now(),(current.expiryRemindersUpdatedAt??0)+1)}));
  },[update]);
@@ -163,7 +170,7 @@ export function usePantrySync(session:GoogleSession|null){
   status:connected?status:'loading',
   error:connected?error:'',
   conflict:connected?conflict:null,
-  resolving,addItem,removeItem,setExpiryReminders,setPreferPantryIngredients,planMeal,removeMeal,addToShopping,toggleShopping,removeShopping,clearCheckedShopping,resolveConflict
+  resolving,addItem,removeItem,recordFoodAction,setExpiryReminders,setPreferPantryIngredients,planMeal,removeMeal,addToShopping,toggleShopping,removeShopping,clearCheckedShopping,resolveConflict
  };
 }
 

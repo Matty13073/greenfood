@@ -1,11 +1,11 @@
 import {describe,expect,it} from 'vitest';
-import {addShoppingItems,mergePantryData,normalizePantryData,pantryItemsEqual,removePlannedMeal,sortPantryItems,upsertPlannedMeal,type PantryData} from './pantryData';
+import {addShoppingItems,mergePantryData,normalizePantryData,pantryItemsEqual,recordPantryAction,removePlannedMeal,sortPantryItems,upsertPlannedMeal,type PantryData} from './pantryData';
 
-const local:PantryData={version:1,expiryReminders:true,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[],items:[
+const local:PantryData={version:1,expiryReminders:true,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[],foodEvents:[],items:[
  {id:'same',name:'Local edit',quantity:'2',expiryDate:'2027-01-03'},
  {id:'local',name:'Apples',quantity:'4',expiryDate:'2027-01-02'}
 ]};
-const cloud:PantryData={version:1,expiryReminders:false,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[],items:[
+const cloud:PantryData={version:1,expiryReminders:false,expiryRemindersUpdatedAt:0,plannedMeals:[],preferPantryIngredients:true,recipePreferencesUpdatedAt:0,shoppingItems:[],foodEvents:[],items:[
  {id:'same',name:'Cloud copy',quantity:'1',expiryDate:'2027-01-04'},
  {id:'cloud',name:'Milk',quantity:'1 L',expiryDate:'2027-01-01'}
 ]};
@@ -91,5 +91,14 @@ describe('pantry data',()=>{
    const duplicate=addShoppingItems(withItems,[{name:'Pomodori',quantity:'200 g',recipeId:'tomato-pasta'}],101);
    expect(duplicate.shoppingItems).toHaveLength(1);
    expect(duplicate.shoppingItems[0].recipeIds).toEqual(['carbonara','tomato-pasta']);
+  });
+
+  it('records consumed and wasted pantry items for real impact metrics',()=>{
+   const consumed=recordPantryAction(local,local.items[1],'rescued',200);
+   expect(consumed.items).toHaveLength(1);
+   expect(consumed.foodEvents).toHaveLength(1);
+   expect(consumed.foodEvents[0]).toMatchObject({name:'Apples',quantity:'4',kind:'rescued',occurredAt:200});
+   const wasted=recordPantryAction(consumed,consumed.items[0],'wasted',300);
+   expect(wasted.foodEvents.map(event=>event.kind)).toEqual(expect.arrayContaining(['rescued','wasted']));
   });
 });
