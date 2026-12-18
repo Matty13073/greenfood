@@ -1,0 +1,29 @@
+.account-v2,.synced-pantry{gap:16px}
+.account-v2 ol{margin:0;padding-left:22px;display:grid;gap:7px;line-height:1.5}
+.account-form,.pantry-add-form{display:grid;gap:12px}
+.account-form label,.pantry-add-form label{display:grid;gap:6px;font-size:.88rem;font-weight:650}
+.account-form input,.pantry-add-form input{width:100%;min-width:0;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font:inherit;color:#243b2b;background:#fff}
+.account-form .primary,.pantry-add-form .primary{justify-self:start}
+.account-user{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-user p{color:var(--muted);font-size:.9rem}
+.account-user .off-secondary{flex-shrink:0}
+.account-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.notification-preference{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8faf5}
+.notification-preference>svg{color:var(--green);flex-shrink:0}
+.notification-preference strong,.notification-preference small{display:block}
+.notification-preference input{width:20px;height:20px;accent-color:var(--forest);flex-shrink:0}
+.pantry-add-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.pantry-add-form .primary{grid-column:1/-1}
+.synced-pantry-list{display:grid}
+.synced-pantry-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.synced-pantry-item:last-child{border-bottom:0}
+.synced-pantry-item strong,.synced-pantry-item small{display:block}
+.synced-pantry-item .icon-button{flex-shrink:0}
+@media(max-width:760px){.pantry-add-form{grid-template-columns:1fr}.pantry-add-form .primary{grid-column:auto}.account-user{align-items:flex-start}}
+.pantry-conflict{border-color:#d6a64b;background:#fffcf3}
+.pantry-conflict h2{margin-bottom:0}
+.pantry-conflict-counts,.pantry-conflict-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pantry-conflict-counts span{padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:#fff}
+.pantry-conflict-actions button{display:inline-flex;align-items:center;gap:8px}
+.synced-pantry>.search{margin:0}
+.synced-pantry>.search input{min-width:0}

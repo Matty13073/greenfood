@@ -1,0 +1,46 @@
+GREENFOOD V4.0 - Eat smart. Waste less.
+
+FUNZIONI / FEATURES
+- Ricerca alimenti e scanner barcode live tramite Open Food Facts.
+- Dispensa anonima salvata sul dispositivo; accesso Google opzionale e sincronizzazione privata tramite Google Drive appDataFolder.
+- Pianificatore settimanale per colazione, pranzo e cena, con ricette ordinate in base agli ingredienti presenti in dispensa.
+- Ogni ricetta mostra ingredienti disponibili e mancanti. La ricerca online per nome ricetta usa TheMealDB; vengono inviati solo i termini cercati, mentre il confronto con la dispensa avviene localmente.
+- Le ricette mostrano una dose indicativa per ingrediente e la quantità ancora necessaria in base alla dispensa.
+- La lista della spesa V4 raccoglie gli ingredienti mancanti delle ricette, permette modifiche manuali e segna gli acquisti completati. Gli elementi vengono sincronizzati con la dispensa su Google Drive.
+- I pasti pianificati e la preferenza di priorità dispensa vengono salvati insieme alla dispensa.
+- Se esistono dispense differenti sia localmente sia su Drive, scegli se tenere una copia o unirle; i pasti e le preferenze vengono uniti usando la modifica più recente per slot/preferenza.
+- Preferenza promemoria scadenze; le notifiche push non sono attive.
+- OAuth Google usa un token temporaneo in memoria; dopo aver ricaricato l'app potrebbe essere necessario accedere di nuovo.
+- Le ricette integrate sono suggerimenti d'esempio, non dati nutrizionali né consigli medici. Le ricerche online sono attribuite a TheMealDB e collegano alla fonte originale.
+
+CONFIGURAZIONE GOOGLE (Italiano)
+1. In Google Cloud Console crea un progetto e abilita Google Drive API.
+2. Configura la schermata di consenso OAuth. Aggiungi gli account autorizzati come utenti di test se l'app è in modalità Testing.
+3. Crea un ID client OAuth di tipo "Applicazione web". Aggiungi le origini JavaScript autorizzate, ad esempio http://localhost:5173 e https://greenfood-v2.pages.dev. Non servono URI di reindirizzamento.
+4. Copia .env.example in .env.local e imposta VITE_GOOGLE_CLIENT_ID con l'ID client pubblico.
+5. Riavvia Vite. Non inserire segreti client, chiavi di account di servizio o token nel codice.
+
+GOOGLE SETUP (English)
+1. Create a Google Cloud project and enable the Google Drive API.
+2. Configure the OAuth consent screen. Add test users if the app remains in Testing mode.
+3. Create an OAuth client ID of type "Web application". Add authorized JavaScript origins, for example http://localhost:5173 and https://greenfood-v2.pages.dev. No redirect URI is needed.
+4. Copy .env.example to .env.local and set VITE_GOOGLE_CLIENT_ID to the public client ID.
+5. Restart Vite. Never put client secrets, service-account keys, or access tokens in the source.
+
+AVVIO / RUN (Windows PowerShell)
+1. Esegui npm.cmd install nella cartella con package.json.
+2. Avvia npm.cmd run dev -- --host 0.0.0.0.
+3. Apri http://localhost:5173/ o l'indirizzo mostrato da Vite.
+
+VERIFICA / CHECKS
+- npm.cmd test esegue i test unitari; npm.cmd run build verifica TypeScript e crea dist.
+- La pianificazione funziona anche senza accesso, salvando sul dispositivo. Con Google configurato, i pasti e la preferenza seguono la sincronizzazione Drive.
+- Prima di modificare una dispensa dopo il login, risolvi l'eventuale richiesta di scelta/unione.
+- Scanner e ricerca prodotti usano Open Food Facts e richiedono Internet.
+- L'accesso e la sincronizzazione Google dal vivo vanno verificati nel browser dell'utente dopo la configurazione OAuth; non assumere un login riuscito senza una prova reale.
+
+PUBBLICAZIONE / DEPLOYMENT
+Imposta VITE_GOOGLE_CLIENT_ID anche nell'ambiente di build del servizio di hosting. La fotocamera live su smartphone richiede HTTPS.
+
+DATI / DATA
+I prodotti provengono da Open Food Facts (ODbL e licenze delle immagini secondo le condizioni della fonte). Le informazioni possono mancare e non sostituiscono le etichette. Le scadenze sono gestite dall'utente. I promemoria sono solo una preferenza: le notifiche push non sono attive.
